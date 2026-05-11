@@ -1,237 +1,274 @@
-# Agent Starter
+# Reliability Incident Analysis Agent
 
-![npm i agents command](./npm-agents-banner.svg)
+An AI-powered reliability investigation assistant built using Cloudflare Workers AI and the Cloudflare Agents SDK.
 
-<a href="https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/agents-starter"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare"/></a>
+This project started from a simple question:
 
-A starter template for building AI chat agents on Cloudflare, powered by the [Agents SDK](https://developers.cloudflare.com/agents/).
+> Could an AI system help reason through reliability incidents in a more structured and operational way?
 
-Uses Workers AI (no API key required), with tools for weather, timezone detection, calculations with approval, task scheduling, and vision (image input).
+While learning more about distributed systems and infrastructure failures, I kept noticing how difficult incident debugging becomes once retries, timeouts, queueing, and cascading failures start interacting with each other.
 
-## Quick start
+I wanted to experiment with building something that felt less like a generic chatbot and more like a lightweight operational copilot.
+
+So I built this.
+
+---
+
+## What This Project Does
+
+The Reliability Incident Analysis Agent accepts infrastructure or production-incident style inputs and responds with structured operational reasoning.
+
+It can analyze scenarios involving:
+
+* latency spikes
+* retry storms
+* deployment regressions
+* API failures
+* 5xx error surges
+* connection pool exhaustion
+* dependency slowdowns
+* cascading failures
+* regional outages
+* distributed systems instability
+
+The system maintains conversational memory between messages and updates a live operational dashboard alongside the AI reasoning.
+
+Instead of only generating text responses, the UI evolves dynamically as the incident evolves.
+
+---
+
+## Features
+
+### AI Incident Analysis
+
+The agent analyzes incidents using structured reliability reasoning instead of generic conversational responses.
+
+It tries to:
+
+* separate observations from assumptions
+* avoid hallucinating infrastructure details
+* reason probabilistically
+* identify likely failure patterns
+* suggest realistic mitigations
+* ask follow-up questions when important information is missing
+
+---
+
+### Persistent Conversation Memory
+
+The application remembers earlier parts of the investigation and keeps incident context between messages.
+
+This allows the agent to reason about escalation patterns over time instead of treating every prompt independently.
+
+---
+
+### Dynamic Operational Dashboard
+
+The UI updates automatically based on the AI reasoning.
+
+The dashboard currently tracks:
+
+* incident severity
+* blast radius
+* likely failure pattern
+* operational status
+* evolving incident timeline
+* mitigation recommendations
+* live incident snapshots
+
+This was one of the most interesting parts of the project to build.
+
+I originally planned to keep the interface mostly static, but later experimented with lightweight response parsing so the dashboard could evolve alongside the AI analysis itself.
+
+---
+
+### Reliability-Focused UX
+
+I wanted the application to feel closer to an operational console than a standard chatbot.
+
+The interface was designed around:
+
+* readability during stressful incidents
+* evolving operational context
+* structured debugging workflows
+* live investigation feeling
+* clear information hierarchy
+
+One thing I underestimated initially was how difficult it is to make AI responses and UI state stay operationally coherent across a long-running investigation.
+
+---
+
+## Tech Stack
+
+### Frontend
+
+* React
+* TypeScript
+* TailwindCSS
+* Cloudflare Kumo UI components
+
+### AI + Backend
+
+* Cloudflare Workers AI
+* Cloudflare Agents SDK
+* Workers AI streaming responses
+* Persistent chat memory
+* MCP-ready architecture
+
+### AI Model
+
+Currently using:
+
+* `@cf/moonshotai/kimi-k2.6`
+
+---
+
+## Why I Built This
+
+I became increasingly interested in reliability engineering concepts while learning more about distributed systems.
+
+Retry storms and cascading failures especially stood out to me because small issues can suddenly become system-wide incidents surprisingly quickly.
+
+Before building this project, many of those concepts were mostly theoretical to me.
+
+Actually trying to model incident escalation behavior inside an AI system changed how I think about infrastructure failures and operational tooling.
+
+This project was also an experiment in making AI systems feel operationally aware instead of conversational-only.
+
+---
+
+## Example Incident Scenarios
+
+The agent can reason through situations like:
+
+* "API latency jumped from 200ms to 10s after deployment"
+* "Retries increased by 600% and 503s are spreading"
+* "Only EU users are affected"
+* "Database CPU is normal but connection pools are exhausted"
+* "Payment service latency increased after a third-party API slowdown"
+
+The system responds with:
+
+* incident assessment
+* likely failure patterns
+* investigation priorities
+* mitigation recommendations
+* operational risk analysis
+
+---
+
+## Running Locally
+
+### Install dependencies
 
 ```bash
-npx create-cloudflare@latest --template cloudflare/agents-starter
-cd agents-starter
 npm install
+```
+
+### Start local development server
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to see your agent in action.
+### Run Cloudflare worker locally
 
-Try these prompts to see the different features:
-
-- **"What's the weather in Paris?"** — server-side tool (runs automatically)
-- **"What timezone am I in?"** — client-side tool (browser provides the answer)
-- **"Calculate 5000 \* 3"** — approval tool (asks you before running)
-- **"Remind me in 5 minutes to take a break"** — scheduling
-- **Drop an image and ask "What's in this image?"** — vision (image understanding)
-
-## Project structure
-
+```bash
+npx wrangler dev
 ```
+
+---
+
+## Deployment
+
+This project is deployed using Cloudflare Workers.
+
+Deploy command:
+
+```bash
+npx wrangler deploy
+```
+
+---
+
+## Project Structure
+
+```text
 src/
-  server.ts    # Chat agent with tools and scheduling
-  app.tsx      # Chat UI built with Kumo components
-  client.tsx   # React entry point
-  styles.css   # Tailwind + Kumo styles
+├── app.tsx        # Main frontend UI and dashboard logic
+├── client.tsx     # React entry point
+├── server.ts      # AI agent logic and Workers AI orchestration
+└── styles.css     # Global styling
 ```
 
-## What's included
+---
 
-- **AI Chat** — Streaming responses powered by Workers AI via `AIChatAgent`
-- **Image input** — Drag-and-drop, paste, or click to attach images for vision-capable models
-- **Three tool patterns** — server-side auto-execute, client-side (browser), and human-in-the-loop approval
-- **Scheduling** — one-time, delayed, and recurring (cron) tasks
-- **Reasoning display** — shows model thinking as it streams, collapses when done
-- **Debug mode** — toggle in the header to inspect raw message JSON for each message
-- **Kumo UI** — Cloudflare's design system with dark/light mode
-- **Real-time** — WebSocket connection with automatic reconnection and message persistence
+## Challenges I Ran Into
 
-## Making it your own
+A few parts of the project were much harder than I expected.
 
-### Name your project
+### Keeping AI State Consistent
 
-Update the name in `package.json` and `wrangler.jsonc` — the `name` in `wrangler.jsonc` becomes your deployed Worker's URL (`<name>.<subdomain>.workers.dev`).
+One surprisingly difficult challenge was making the operational dashboard stay aligned with the AI reasoning itself.
 
-### Change the system prompt
+For example:
 
-Edit the `system` string in `server.ts` to give your agent a different personality or focus area. This is the most impactful single change you can make.
+* the AI might identify a retry storm
+* the UI might still show a generic dependency issue
 
-### Replace the demo tools with real ones
+I ended up redesigning parts of the state extraction logic so that higher-priority incident patterns take precedence over weaker signals.
 
-The starter ships with demo tools (`getWeather` returns random data, `calculate` does basic arithmetic). Replace them with real implementations:
+---
 
-```ts
-// In server.ts, replace a demo tool with a real API call:
-getWeather: tool({
-  description: "Get the current weather for a city",
-  inputSchema: z.object({ city: z.string() }),
-  execute: async ({ city }) => {
-    const res = await fetch(`https://api.weather.example/${city}`);
-    return res.json();
-  }
-}),
-```
+### Avoiding Overengineering
 
-### Add your own tools
+I intentionally tried to keep the architecture lightweight.
 
-Add new tools to the `tools` object in `server.ts`. There are three patterns:
+It was tempting to continuously add more systems, parsing layers, and backend complexity, but I wanted the project to remain understandable and student-built rather than pretending to be a full enterprise platform.
 
-```ts
-// Auto-execute: runs on the server, no user interaction
-myTool: tool({
-  description: "...",
-  inputSchema: z.object({ /* ... */ }),
-  execute: async (input) => { /* return result */ }
-}),
+---
 
-// Client-side: no execute function, browser provides the result
-// Handle it in app.tsx via the onToolCall callback
-browserTool: tool({
-  description: "...",
-  inputSchema: z.object({ /* ... */ })
-}),
+### Designing Incident UX
 
-// Approval: add needsApproval to gate execution
-sensitiveTool: tool({
-  description: "...",
-  inputSchema: z.object({ /* ... */ }),
-  needsApproval: async (input) => true, // or conditional logic
-  execute: async (input) => { /* runs after approval */ }
-}),
-```
+I also realized that operational interfaces are very different from normal chat applications.
 
-### Customize scheduled task behavior
+Too much information quickly becomes overwhelming during an incident.
 
-When a scheduled task fires, `executeTask` runs on the server. It does its work and then uses `this.broadcast()` to notify connected clients (shown as a toast notification in the UI). Replace it with your own logic:
+A lot of the UI work ended up being about simplifying the experience instead of adding more features.
 
-```ts
-async executeTask(description: string, task: Schedule<string>) {
-  // Do the actual work
-  await sendEmail({ to: "user@example.com", subject: description });
+---
 
-  // Notify connected clients
-  this.broadcast(
-    JSON.stringify({ type: "scheduled-task", description, timestamp: new Date().toISOString() })
-  );
-}
-```
+## Future Ideas
 
-> **Why `broadcast()` instead of `saveMessages()`?** Injecting into chat history can cause the AI to see the notification as new context and re-trigger the same task in a loop. `broadcast()` sends a one-off event that the client displays separately from the conversation.
+Some things I would genuinely love to explore further:
 
-### Remove scheduling
+* parsing real observability logs and traces
+* integrating OpenTelemetry data
+* visual retry storm simulation
+* generating incident postmortems automatically
+* infrastructure topology visualization
+* real-time metrics streaming
+* multi-agent incident collaboration
+* synthetic outage simulation
 
-If you don't need scheduling, remove `scheduleTask`, `getScheduledTasks`, and `cancelScheduledTask` from the tools object, the `executeTask` method, and the schedule-related imports (`getSchedulePrompt`, `scheduleSchema`, `Schedule`, `generateId`).
+I would also like to experiment with how AI systems can communicate operational uncertainty more naturally during high-pressure debugging situations.
 
-### Add state beyond chat messages
+---
 
-Use `this.setState()` and `this.state` for real-time state that syncs to all connected clients. See [Store and sync state](https://developers.cloudflare.com/agents/api-reference/store-and-sync-state/).
+## Disclaimer
 
-### Add callable methods
+This project is an educational exploration of reliability engineering workflows and AI-assisted incident reasoning.
 
-Expose agent methods as typed RPC that your client can call directly:
+It is not intended to replace production observability tooling or real SRE processes.
 
-```ts
-import { callable } from "agents";
+---
 
-export class ChatAgent extends AIChatAgent<Env> {
-  @callable()
-  async getStats() {
-    return { messageCount: this.messages.length };
-  }
-}
+## Final Thoughts
 
-// Client-side:
-const stats = await agent.call("getStats");
-```
+This project ended up teaching me much more about distributed systems behavior than I initially expected.
 
-See [Callable methods](https://developers.cloudflare.com/agents/api-reference/callable-methods/).
+The most interesting part was realizing how quickly small reliability issues can escalate once retries, queueing, latency, and shared dependencies start interacting with each other.
 
-### Connect to MCP servers
+Building the system also made me think much more carefully about how AI should communicate uncertainty during operational incidents.
 
-Add external tools from MCP servers:
-
-```ts
-async onChatMessage(onFinish, options) {
-  // Connect to an MCP server
-  await this.mcp.connect("https://my-mcp-server.example/sse");
-
-  const result = streamText({
-    // ...
-    tools: {
-      ...myTools,
-      ...this.mcp.getAITools() // Include MCP tools
-    }
-  });
-}
-```
-
-See [MCP Client API](https://developers.cloudflare.com/agents/api-reference/mcp-client-api/).
-
-## Use a different AI model provider
-
-The starter uses [Workers AI](https://developers.cloudflare.com/workers-ai/) by default (no API key needed). To use a different provider:
-
-### OpenAI
-
-```bash
-npm install @ai-sdk/openai
-```
-
-```ts
-// In server.ts, replace the model:
-import { openai } from "@ai-sdk/openai";
-
-// Inside onChatMessage:
-const result = streamText({
-  model: openai("gpt-5.2")
-  // ...
-});
-```
-
-Create a `.env` file with your API key:
-
-```
-OPENAI_API_KEY=your-key-here
-```
-
-### Anthropic
-
-```bash
-npm install @ai-sdk/anthropic
-```
-
-```ts
-import { anthropic } from "@ai-sdk/anthropic";
-
-const result = streamText({
-  model: anthropic("claude-sonnet-4-20250514")
-  // ...
-});
-```
-
-Create a `.env` file with your API key:
-
-```
-ANTHROPIC_API_KEY=your-key-here
-```
-
-## Deploy
-
-```bash
-npm run deploy
-```
-
-Your agent is live on Cloudflare's global network. Messages persist in SQLite, streams resume on disconnect, and the agent hibernates when idle.
-
-## Learn more
-
-- [Agents SDK documentation](https://developers.cloudflare.com/agents/)
-- [Build a chat agent tutorial](https://developers.cloudflare.com/agents/getting-started/build-a-chat-agent/)
-- [Chat agents API reference](https://developers.cloudflare.com/agents/api-reference/chat-agents/)
-- [Workers AI models](https://developers.cloudflare.com/workers-ai/models/)
-
-## License
-
-MIT
+There is still a lot I would improve and experiment with, but that was part of the fun of building it.

@@ -12,7 +12,7 @@
 	],
 	"ai": {
 		"binding": "AI",
-		"remote": true
+		"remote": false
 	},
 	"assets": {
 		"directory": "./public",

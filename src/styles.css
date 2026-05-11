@@ -1,13 +1,163 @@
 @import "tailwindcss";
 @import "@cloudflare/kumo/styles/tailwind";
+
 @source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
 @source "../node_modules/streamdown/dist/*.js";
 @source "../node_modules/@streamdown/code/dist/*.js";
 
+:root {
+    color-scheme: dark;
+    --app-bg: #050814;
+    --app-panel: rgba(255, 255, 255, 0.045);
+    --app-panel-strong: rgba(255, 255, 255, 0.075);
+    --app-border: rgba(255, 255, 255, 0.1);
+    --app-text: rgba(255, 255, 255, 0.96);
+    --app-muted: rgba(255, 255, 255, 0.56);
+}
+
+    :root[data-mode="light"] {
+        color-scheme: light;
+        --app-bg: #eef4ff;
+        --app-panel: rgba(255, 255, 255, 0.8);
+        --app-panel-strong: rgba(255, 255, 255, 0.92);
+        --app-border: rgba(15, 23, 42, 0.1);
+        --app-text: rgba(15, 23, 42, 0.95);
+        --app-muted: rgba(15, 23, 42, 0.58);
+    }
+
 html,
 body,
 #root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: var(--app-bg);
+    color: var(--app-text);
+    overflow: hidden;
+}
+
+html {
+    background: radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 28%), radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.11), transparent 34%), var(--app-bg);
+}
+
+body {
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+::selection {
+    background: rgba(34, 211, 238, 0.25);
+    color: white;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+@supports (scrollbar-color: auto) {
+    * {
+        scrollbar-color: rgba(255, 255, 255, 0.18) rgba(255, 255, 255, 0.04);
+        scrollbar-width: thin;
+    }
+}
+
+.incident-card {
+    background: var(--app-panel);
+    border: 1px solid var(--app-border);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.sd-theme {
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.72;
+    letter-spacing: -0.01em;
+}
+
+    .sd-theme h1,
+    .sd-theme h2,
+    .sd-theme h3,
+    .sd-theme h4,
+    .sd-theme h5,
+    .sd-theme h6 {
+        color: white;
+        letter-spacing: -0.02em;
+        margin: 0.85em 0 0.35em;
+    }
+
+    .sd-theme p {
+        margin: 0.75rem 0;
+    }
+
+    .sd-theme ul,
+    .sd-theme ol {
+        margin: 0.75rem 0;
+        padding-left: 1.25rem;
+    }
+
+    .sd-theme li {
+        margin: 0.3rem 0;
+    }
+
+    .sd-theme blockquote {
+        margin: 0.85rem 0;
+        padding: 0.85rem 1rem;
+        border-left: 3px solid rgba(34, 211, 238, 0.45);
+        background: rgba(255, 255, 255, 0.035);
+        border-radius: 0.9rem;
+    }
+
+    .sd-theme code {
+        background: rgba(255, 255, 255, 0.065);
+        padding: 0.15rem 0.35rem;
+        border-radius: 0.45rem;
+    }
+
+    .sd-theme pre {
+        background: rgba(2, 6, 23, 0.8) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1rem;
+        overflow-x: auto;
+    }
+
+        .sd-theme pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+    .sd-theme hr {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
