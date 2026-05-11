@@ -1,243 +1,307 @@
-# PROMPTS.md
+# ARCHITECTURE.md
 
-## Why This File Exists
+## Overview
 
-One of the goals of this project was to treat prompting as part of the engineering process instead of treating the AI model like a black box.
+This project was intentionally designed as a lightweight AI-driven reliability investigation system rather than a large backend-heavy platform.
 
-I wanted the system to feel less like a generic chatbot and more like a lightweight reliability investigation assistant.
+A major goal during development was keeping the architecture understandable while still experimenting with:
 
-While building the project, I noticed that small changes in prompting style significantly changed:
+* AI-assisted incident reasoning
+* persistent conversational memory
+* operational state extraction
+* dynamic incident dashboards
+* streaming AI interactions
 
-* the quality of debugging suggestions
-* the realism of operational reasoning
-* how confidently the model guessed root causes
-* whether responses felt genuinely useful or just verbose
-
-This file documents the prompting philosophy and reasoning behavior used in the project.
-
----
-
-# Core Prompting Goals
-
-The system prompt was designed around a few major ideas.
-
-## 1. Structured Reliability Reasoning
-
-Generic assistant prompts often produced shallow or overly broad debugging advice.
-
-To improve this, the prompt encourages the model to reason using a structured investigation format:
-
-1. Incident Summary
-2. Likely Causes
-3. Recommended Checks
-4. Possible Mitigations
-5. Risk Assessment
-
-This structure helped the responses feel more operational and easier to follow during longer incident investigations.
+I wanted the project to feel technically thoughtful without pretending to be a full enterprise observability platform.
 
 ---
 
-## 2. Probabilistic Thinking Instead of Fake Certainty
+# High-Level Architecture
 
-One thing I quickly noticed while testing was that language models often overcommit to a single explanation even when evidence is incomplete.
-
-I wanted to avoid that.
-
-The prompt explicitly encourages probabilistic reasoning patterns such as:
-
-* “This may indicate…”
-* “One possibility is…”
-* “This pattern resembles…”
-* “This suggests…”
-
-instead of:
-
-* “This is definitely caused by…”
-
-This made the responses feel much more realistic.
-
-In real incidents, engineers rarely know the exact root cause immediately.
+```text
+User Input
+    â†“
+React Frontend (app.tsx)
+    â†“
+Cloudflare Agent SDK
+    â†“
+Workers AI Model
+    â†“
+Structured Incident Reasoning
+    â†“
+Dynamic Operational State Parsing
+    â†“
+Live Incident Dashboard Updates
+```
 
 ---
 
-## 3. Avoiding Hallucinated Infrastructure Details
+# Core Components
 
-Another major goal was preventing the AI from inventing logs, metrics, deployments, or internal systems that were never mentioned.
+## 1. Frontend UI (`app.tsx`)
 
-The prompt specifically tells the model:
+The frontend is primarily responsible for:
 
-* not to hallucinate metrics
-* not to fabricate infrastructure details
-* not to assume hidden systems exist
-* to ask follow-up questions when important context is missing
+* rendering the operational console UI
+* streaming AI responses
+* maintaining dynamic incident state
+* rendering timelines and mitigation actions
+* updating operational dashboards in real time
 
-This ended up being extremely important.
-
-Without these constraints, the responses sometimes sounded confident but unrealistic.
-
----
-
-## 4. Human-Aware Operational Communication
-
-I wanted the responses to feel technical but still human.
-
-A lot of operational tooling sounds either:
-
-* too robotic
-* too corporate
-* or too emotionally disconnected from the situation
-
-The prompt encourages the AI to:
-
-* acknowledge operational pressure naturally
-* communicate clearly during incidents
-* avoid excessive jargon
-* focus on practical debugging steps
-
-I did not want the system to sound like a generic “AI assistant.”
+The frontend was intentionally kept inside a single main component during early development to keep iteration speed high while experimenting with the interaction model.
 
 ---
 
-## 5. Reliability-Focused Identity
+## 2. Client Entry (`client.tsx`)
 
-The agent is intentionally scoped around:
+The React application is mounted through a very small client entry file.
 
-* retry storms
-* latency regressions
-* deployment failures
-* cascading failures
-* connection pool exhaustion
-* downstream dependency degradation
-* distributed systems instability
+```text
+client.tsx
+â†’ mounts React app
+â†’ loads styles
+â†’ initializes UI rendering
+```
 
-Keeping the scope narrower helped the reasoning quality significantly.
-
-The responses became much stronger once the system prompt focused on reliability engineering specifically instead of trying to answer everything.
+This part of the architecture is intentionally simple.
 
 ---
 
-# Prompt Evolution During Development
+## 3. AI Agent Layer (`server.ts`)
 
-The prompt changed a lot while building the project.
+The server layer is where most of the AI orchestration happens.
 
-Initially, the AI behaved too much like a standard support chatbot.
+Responsibilities include:
 
-It gave:
+* connecting to Workers AI
+* maintaining conversational memory
+* processing chat messages
+* defining AI tools
+* scheduling tasks
+* orchestrating structured reasoning
+* streaming responses back to the frontend
 
-* generic troubleshooting advice
-* repetitive suggestions
-* unrealistic confidence
-* shallow incident analysis
+The system currently uses:
 
-Over time, I experimented with:
+```text
+Cloudflare Workers AI
++
+Cloudflare Agents SDK
+```
 
-* stronger operational constraints
-* clearer reasoning structure
-* uncertainty handling
-* more realistic incident language
-* mitigation-focused thinking
-
-That gradually made the responses feel more like operational investigations instead of general conversations.
+for the core AI infrastructure.
 
 ---
 
-# Dashboard State Extraction
+# AI Interaction Flow
 
-One of the more interesting parts of the project was making the UI evolve alongside the AI reasoning.
+The interaction pipeline works roughly like this:
 
-The dashboard currently updates dynamically based on lightweight parsing of AI responses.
+```text
+User submits incident
+        â†“
+Conversation history retrieved
+        â†“
+System prompt injected
+        â†“
+Workers AI generates response
+        â†“
+Streaming response returned
+        â†“
+Frontend parses operational signals
+        â†“
+Dashboard state updates dynamically
+```
 
-The system extracts signals related to:
+One interesting part of the project is that the dashboard does not rely on a separate backend classification system.
+
+Instead, lightweight parsing extracts operational signals directly from AI responses.
+
+---
+
+# Memory Handling
+
+The project uses persistent conversational memory through the Cloudflare Agents SDK.
+
+This allows the AI to:
+
+* remember earlier incident context
+* reason about escalation patterns
+* track operational progression
+* avoid treating each prompt independently
+
+Without memory, the incident investigations felt much less realistic.
+
+---
+
+# Dynamic Dashboard State
+
+One of the more experimental parts of the architecture is the dashboard state extraction system.
+
+The frontend parses AI responses to identify patterns related to:
 
 * severity
-* blast radius
 * retry storms
 * deployment regressions
+* dependency failures
+* cascading incidents
 * connection pool exhaustion
-* dependency degradation
-* cascading failures
 
-Originally, I planned to hardcode most of the interface.
+Those signals then update:
 
-Later, I experimented with using the AI responses themselves as operational state signals.
+* incident severity
+* blast radius
+* timeline events
+* mitigation recommendations
+* live incident snapshots
 
-That ended up making the project feel much more alive.
-
----
-
-# Why Lightweight Parsing Instead of Complex NLP
-
-I intentionally avoided building a large NLP classification pipeline.
-
-Partly because I wanted to keep the project understandable and lightweight.
-
-But also because I became interested in how far simple heuristic extraction could go when combined with well-structured prompting.
-
-For this project, lightweight parsing actually worked surprisingly well.
+This created a much more operational feeling than a standard chatbot interface.
 
 ---
 
-# Reasoning Trace Design
+# Why Lightweight Parsing Was Chosen
 
-The application also exposes operational reasoning traces.
+I intentionally avoided building a more complicated NLP classification layer.
 
-I added this because I found it interesting to see:
+Partly because I wanted the architecture to remain understandable.
 
-* what assumptions the model was making
-* how it interpreted incident patterns
-* why it escalated severity
-* what information it considered missing
+But also because I became interested in how far structured prompting plus lightweight heuristics could go.
 
-This made the system feel much more transparent during testing.
+For this project, that tradeoff worked surprisingly well.
 
 ---
 
-# One Thing That Surprised Me
+# Streaming Responses
 
-One thing that genuinely surprised me while building this project was how quickly retry-related incidents escalate.
+The application uses streaming AI responses instead of waiting for full completions.
 
-Even simple scenarios became chaotic once:
+This helped the experience feel:
 
-* retries
-* timeouts
-* queueing
-* slow downstream dependencies
-* and shared resource contention
+* more conversational
+* more responsive
+* more operationally alive
 
-started interacting together.
-
-Before building this, retry storms were mostly theoretical concepts to me.
-
-Trying to model them operationally inside an AI system made the behavior feel much more real.
+especially during longer incident investigations.
 
 ---
 
-# Future Prompting Ideas
+# Operational Reasoning Philosophy
 
-Some prompting ideas I would love to explore further:
+The AI behavior was intentionally designed around:
 
-* confidence scoring
-* incident phase detection
-* automated postmortem generation
-* distinguishing symptoms vs. root causes more explicitly
-* adaptive questioning based on missing telemetry
-* integrating observability traces directly into reasoning
-* prompting for operational tradeoff analysis
+* probabilistic reasoning
+* uncertainty handling
+* structured debugging workflows
+* avoiding hallucinated infrastructure details
+* realistic operational language
 
-I also think there is a lot of interesting work around how AI systems should communicate uncertainty during stressful debugging situations.
+The system prompt strongly discourages:
+
+* fake certainty
+* fabricated metrics
+* invented deployments
+* unrealistic root-cause claims
+
+This ended up improving response quality significantly.
+
+---
+
+# Frontend Design Philosophy
+
+The UI was designed to feel closer to a lightweight operational console than a normal chat application.
+
+Design priorities included:
+
+* readability during incidents
+* evolving operational context
+* live investigation feeling
+* clear hierarchy
+* minimal clutter
+
+One thing I learned during development is that operational tooling becomes overwhelming very quickly if too much information competes for attention.
+
+A lot of the UI work became more about simplification than feature expansion.
+
+---
+
+# State Synchronization Challenges
+
+One of the harder engineering problems in the project was keeping:
+
+* AI reasoning
+* dashboard state
+* timeline progression
+* mitigation recommendations
+
+operationally consistent with each other.
+
+Early versions often produced mismatches where:
+
+* the AI described a retry storm
+* but the dashboard still showed a generic dependency issue
+
+The state extraction logic was later redesigned using higher-priority incident signals to improve consistency.
+
+---
+
+# Tradeoffs
+
+Some intentional tradeoffs made during development:
+
+| Decision                                   | Reason                                             |
+| ------------------------------------------ | -------------------------------------------------- |
+| Lightweight parsing instead of complex NLP | Simpler architecture and easier experimentation    |
+| Frontend-heavy state updates               | Faster iteration while exploring operational UX    |
+| Narrow reliability-focused scope           | Improved reasoning quality                         |
+| Human-readable UI over dense metrics       | Better readability during incident simulations     |
+| Operational realism over feature quantity  | Avoided turning the project into a generic chatbot |
+
+---
+
+# Current Limitations
+
+The project is intentionally lightweight and exploratory.
+
+Current limitations include:
+
+* no real observability pipeline integration
+* no production telemetry ingestion
+* no real infrastructure metrics
+* heuristic-based state extraction
+* no persistent incident database
+* no authentication or multi-user support
+
+Most incident data is currently user-provided rather than system-generated.
+
+---
+
+# Future Architecture Ideas
+
+Some architecture ideas I would love to explore further:
+
+* OpenTelemetry integration
+* real log ingestion
+* trace visualization
+* multi-agent coordination
+* incident replay systems
+* synthetic outage simulations
+* topology-aware reasoning
+* automatic postmortem generation
+
+I would also like to experiment with how AI systems should communicate uncertainty more effectively during operational incidents.
 
 ---
 
 # Final Thoughts
 
-This project made me realize that prompt design is much closer to systems design than I originally expected.
+One of the most interesting parts of building this project was realizing how quickly operational systems become complex once:
 
-Small wording changes significantly affected:
+* retries
+* queueing
+* shared dependencies
+* latency spikes
+* and failure propagation
 
-* operational realism
-* debugging quality
-* hallucination behavior
-* mitigation usefulness
-* and overall trustworthiness
+start interacting together.
 
-The most interesting part for me was not just getting the AI to answer questions, but trying to make the reasoning feel operationally believable.
+The project began as a simple AI experiment but gradually became much more about operational reasoning, system behavior, and incident communication.

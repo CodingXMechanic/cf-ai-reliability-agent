@@ -45,14 +45,14 @@ I wanted to avoid that.
 
 The prompt explicitly encourages probabilistic reasoning patterns such as:
 
-* “This may indicate…”
-* “One possibility is…”
-* “This pattern resembles…”
-* “This suggests…”
+* â€œThis may indicateâ€¦â€
+* â€œOne possibility isâ€¦â€
+* â€œThis pattern resemblesâ€¦â€
+* â€œThis suggestsâ€¦â€
 
 instead of:
 
-* “This is definitely caused by…”
+* â€œThis is definitely caused byâ€¦â€
 
 This made the responses feel much more realistic.
 
@@ -94,7 +94,7 @@ The prompt encourages the AI to:
 * avoid excessive jargon
 * focus on practical debugging steps
 
-I did not want the system to sound like a generic “AI assistant.”
+I did not want the system to sound like a generic â€œAI assistant.â€
 
 ---
 
