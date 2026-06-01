@@ -330,7 +330,7 @@ function Chat() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const textareaRef = useRef<HTMLElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -677,7 +677,7 @@ function Chat() {
   const _handleAddServer = useCallback(async () => {
     if (!mcpName.trim() || !mcpUrl.trim()) return; // Reserved for future MCP integrations
 
-    setIsAddingServer(true);
+    _setIsAddingServer(true);
 
     try {
       await agent.stub.addServer(mcpName.trim(), mcpUrl.trim());
@@ -687,7 +687,7 @@ function Chat() {
     } catch (error) {
       console.error(error);
     } finally {
-      setIsAddingServer(false);
+      _setIsAddingServer(false);
     }
   }, [agent.stub, mcpName, mcpUrl]);
 
