@@ -6,11 +6,11 @@ This project was intentionally designed as a lightweight AI-driven reliability i
 
 A major goal during development was keeping the architecture understandable while still experimenting with:
 
-* AI-assisted incident reasoning
-* persistent conversational memory
-* operational state extraction
-* dynamic incident dashboards
-* streaming AI interactions
+- AI-assisted incident reasoning
+- persistent conversational memory
+- operational state extraction
+- dynamic incident dashboards
+- streaming AI interactions
 
 I wanted the project to feel technically thoughtful without pretending to be a full enterprise observability platform.
 
@@ -42,11 +42,11 @@ Live Incident Dashboard Updates
 
 The frontend is primarily responsible for:
 
-* rendering the operational console UI
-* streaming AI responses
-* maintaining dynamic incident state
-* rendering timelines and mitigation actions
-* updating operational dashboards in real time
+- rendering the operational console UI
+- streaming AI responses
+- maintaining dynamic incident state
+- rendering timelines and mitigation actions
+- updating operational dashboards in real time
 
 The frontend was intentionally kept inside a single main component during early development to keep iteration speed high while experimenting with the interaction model.
 
@@ -73,13 +73,13 @@ The server layer is where most of the AI orchestration happens.
 
 Responsibilities include:
 
-* connecting to Workers AI
-* maintaining conversational memory
-* processing chat messages
-* defining AI tools
-* scheduling tasks
-* orchestrating structured reasoning
-* streaming responses back to the frontend
+- connecting to Workers AI
+- maintaining conversational memory
+- processing chat messages
+- defining AI tools
+- scheduling tasks
+- orchestrating structured reasoning
+- streaming responses back to the frontend
 
 The system currently uses:
 
@@ -125,10 +125,10 @@ The project uses persistent conversational memory through the Cloudflare Agents 
 
 This allows the AI to:
 
-* remember earlier incident context
-* reason about escalation patterns
-* track operational progression
-* avoid treating each prompt independently
+- remember earlier incident context
+- reason about escalation patterns
+- track operational progression
+- avoid treating each prompt independently
 
 Without memory, the incident investigations felt much less realistic.
 
@@ -140,20 +140,20 @@ One of the more experimental parts of the architecture is the dashboard state ex
 
 The frontend parses AI responses to identify patterns related to:
 
-* severity
-* retry storms
-* deployment regressions
-* dependency failures
-* cascading incidents
-* connection pool exhaustion
+- severity
+- retry storms
+- deployment regressions
+- dependency failures
+- cascading incidents
+- connection pool exhaustion
 
 Those signals then update:
 
-* incident severity
-* blast radius
-* timeline events
-* mitigation recommendations
-* live incident snapshots
+- incident severity
+- blast radius
+- timeline events
+- mitigation recommendations
+- live incident snapshots
 
 This created a much more operational feeling than a standard chatbot interface.
 
@@ -177,9 +177,9 @@ The application uses streaming AI responses instead of waiting for full completi
 
 This helped the experience feel:
 
-* more conversational
-* more responsive
-* more operationally alive
+- more conversational
+- more responsive
+- more operationally alive
 
 especially during longer incident investigations.
 
@@ -189,18 +189,18 @@ especially during longer incident investigations.
 
 The AI behavior was intentionally designed around:
 
-* probabilistic reasoning
-* uncertainty handling
-* structured debugging workflows
-* avoiding hallucinated infrastructure details
-* realistic operational language
+- probabilistic reasoning
+- uncertainty handling
+- structured debugging workflows
+- avoiding hallucinated infrastructure details
+- realistic operational language
 
 The system prompt strongly discourages:
 
-* fake certainty
-* fabricated metrics
-* invented deployments
-* unrealistic root-cause claims
+- fake certainty
+- fabricated metrics
+- invented deployments
+- unrealistic root-cause claims
 
 This ended up improving response quality significantly.
 
@@ -212,11 +212,11 @@ The UI was designed to feel closer to a lightweight operational console than a n
 
 Design priorities included:
 
-* readability during incidents
-* evolving operational context
-* live investigation feeling
-* clear hierarchy
-* minimal clutter
+- readability during incidents
+- evolving operational context
+- live investigation feeling
+- clear hierarchy
+- minimal clutter
 
 One thing I learned during development is that operational tooling becomes overwhelming very quickly if too much information competes for attention.
 
@@ -228,17 +228,17 @@ A lot of the UI work became more about simplification than feature expansion.
 
 One of the harder engineering problems in the project was keeping:
 
-* AI reasoning
-* dashboard state
-* timeline progression
-* mitigation recommendations
+- AI reasoning
+- dashboard state
+- timeline progression
+- mitigation recommendations
 
 operationally consistent with each other.
 
 Early versions often produced mismatches where:
 
-* the AI described a retry storm
-* but the dashboard still showed a generic dependency issue
+- the AI described a retry storm
+- but the dashboard still showed a generic dependency issue
 
 The state extraction logic was later redesigned using higher-priority incident signals to improve consistency.
 
@@ -264,12 +264,12 @@ The project is intentionally lightweight and exploratory.
 
 Current limitations include:
 
-* no real observability pipeline integration
-* no production telemetry ingestion
-* no real infrastructure metrics
-* heuristic-based state extraction
-* no persistent incident database
-* no authentication or multi-user support
+- no real observability pipeline integration
+- no production telemetry ingestion
+- no real infrastructure metrics
+- heuristic-based state extraction
+- no persistent incident database
+- no authentication or multi-user support
 
 Most incident data is currently user-provided rather than system-generated.
 
@@ -279,14 +279,14 @@ Most incident data is currently user-provided rather than system-generated.
 
 Some architecture ideas I would love to explore further:
 
-* OpenTelemetry integration
-* real log ingestion
-* trace visualization
-* multi-agent coordination
-* incident replay systems
-* synthetic outage simulations
-* topology-aware reasoning
-* automatic postmortem generation
+- OpenTelemetry integration
+- real log ingestion
+- trace visualization
+- multi-agent coordination
+- incident replay systems
+- synthetic outage simulations
+- topology-aware reasoning
+- automatic postmortem generation
 
 I would also like to experiment with how AI systems should communicate uncertainty more effectively during operational incidents.
 
@@ -296,11 +296,11 @@ I would also like to experiment with how AI systems should communicate uncertain
 
 One of the most interesting parts of building this project was realizing how quickly operational systems become complex once:
 
-* retries
-* queueing
-* shared dependencies
-* latency spikes
-* and failure propagation
+- retries
+- queueing
+- shared dependencies
+- latency spikes
+- and failure propagation
 
 start interacting together.
 

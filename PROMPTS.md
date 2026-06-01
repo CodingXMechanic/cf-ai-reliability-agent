@@ -8,10 +8,10 @@ I wanted the system to feel less like a generic chatbot and more like a lightwei
 
 While building the project, I noticed that small changes in prompting style significantly changed:
 
-* the quality of debugging suggestions
-* the realism of operational reasoning
-* how confidently the model guessed root causes
-* whether responses felt genuinely useful or just verbose
+- the quality of debugging suggestions
+- the realism of operational reasoning
+- how confidently the model guessed root causes
+- whether responses felt genuinely useful or just verbose
 
 This file documents the prompting philosophy and reasoning behavior used in the project.
 
@@ -45,14 +45,14 @@ I wanted to avoid that.
 
 The prompt explicitly encourages probabilistic reasoning patterns such as:
 
-* “This may indicate…”
-* “One possibility is…”
-* “This pattern resembles…”
-* “This suggests…”
+- “This may indicate…”
+- “One possibility is…”
+- “This pattern resembles…”
+- “This suggests…”
 
 instead of:
 
-* “This is definitely caused by…”
+- “This is definitely caused by…”
 
 This made the responses feel much more realistic.
 
@@ -66,10 +66,10 @@ Another major goal was preventing the AI from inventing logs, metrics, deploymen
 
 The prompt specifically tells the model:
 
-* not to hallucinate metrics
-* not to fabricate infrastructure details
-* not to assume hidden systems exist
-* to ask follow-up questions when important context is missing
+- not to hallucinate metrics
+- not to fabricate infrastructure details
+- not to assume hidden systems exist
+- to ask follow-up questions when important context is missing
 
 This ended up being extremely important.
 
@@ -83,16 +83,16 @@ I wanted the responses to feel technical but still human.
 
 A lot of operational tooling sounds either:
 
-* too robotic
-* too corporate
-* or too emotionally disconnected from the situation
+- too robotic
+- too corporate
+- or too emotionally disconnected from the situation
 
 The prompt encourages the AI to:
 
-* acknowledge operational pressure naturally
-* communicate clearly during incidents
-* avoid excessive jargon
-* focus on practical debugging steps
+- acknowledge operational pressure naturally
+- communicate clearly during incidents
+- avoid excessive jargon
+- focus on practical debugging steps
 
 I did not want the system to sound like a generic “AI assistant.”
 
@@ -102,13 +102,13 @@ I did not want the system to sound like a generic “AI assistant.”
 
 The agent is intentionally scoped around:
 
-* retry storms
-* latency regressions
-* deployment failures
-* cascading failures
-* connection pool exhaustion
-* downstream dependency degradation
-* distributed systems instability
+- retry storms
+- latency regressions
+- deployment failures
+- cascading failures
+- connection pool exhaustion
+- downstream dependency degradation
+- distributed systems instability
 
 Keeping the scope narrower helped the reasoning quality significantly.
 
@@ -124,18 +124,18 @@ Initially, the AI behaved too much like a standard support chatbot.
 
 It gave:
 
-* generic troubleshooting advice
-* repetitive suggestions
-* unrealistic confidence
-* shallow incident analysis
+- generic troubleshooting advice
+- repetitive suggestions
+- unrealistic confidence
+- shallow incident analysis
 
 Over time, I experimented with:
 
-* stronger operational constraints
-* clearer reasoning structure
-* uncertainty handling
-* more realistic incident language
-* mitigation-focused thinking
+- stronger operational constraints
+- clearer reasoning structure
+- uncertainty handling
+- more realistic incident language
+- mitigation-focused thinking
 
 That gradually made the responses feel more like operational investigations instead of general conversations.
 
@@ -149,13 +149,13 @@ The dashboard currently updates dynamically based on lightweight parsing of AI r
 
 The system extracts signals related to:
 
-* severity
-* blast radius
-* retry storms
-* deployment regressions
-* connection pool exhaustion
-* dependency degradation
-* cascading failures
+- severity
+- blast radius
+- retry storms
+- deployment regressions
+- connection pool exhaustion
+- dependency degradation
+- cascading failures
 
 Originally, I planned to hardcode most of the interface.
 
@@ -183,10 +183,10 @@ The application also exposes operational reasoning traces.
 
 I added this because I found it interesting to see:
 
-* what assumptions the model was making
-* how it interpreted incident patterns
-* why it escalated severity
-* what information it considered missing
+- what assumptions the model was making
+- how it interpreted incident patterns
+- why it escalated severity
+- what information it considered missing
 
 This made the system feel much more transparent during testing.
 
@@ -198,11 +198,11 @@ One thing that genuinely surprised me while building this project was how quickl
 
 Even simple scenarios became chaotic once:
 
-* retries
-* timeouts
-* queueing
-* slow downstream dependencies
-* and shared resource contention
+- retries
+- timeouts
+- queueing
+- slow downstream dependencies
+- and shared resource contention
 
 started interacting together.
 
@@ -216,13 +216,13 @@ Trying to model them operationally inside an AI system made the behavior feel mu
 
 Some prompting ideas I would love to explore further:
 
-* confidence scoring
-* incident phase detection
-* automated postmortem generation
-* distinguishing symptoms vs. root causes more explicitly
-* adaptive questioning based on missing telemetry
-* integrating observability traces directly into reasoning
-* prompting for operational tradeoff analysis
+- confidence scoring
+- incident phase detection
+- automated postmortem generation
+- distinguishing symptoms vs. root causes more explicitly
+- adaptive questioning based on missing telemetry
+- integrating observability traces directly into reasoning
+- prompting for operational tradeoff analysis
 
 I also think there is a lot of interesting work around how AI systems should communicate uncertainty during stressful debugging situations.
 
@@ -234,10 +234,10 @@ This project made me realize that prompt design is much closer to systems design
 
 Small wording changes significantly affected:
 
-* operational realism
-* debugging quality
-* hallucination behavior
-* mitigation usefulness
-* and overall trustworthiness
+- operational realism
+- debugging quality
+- hallucination behavior
+- mitigation usefulness
+- and overall trustworthiness
 
 The most interesting part for me was not just getting the AI to answer questions, but trying to make the reasoning feel operationally believable.

@@ -20,16 +20,16 @@ The Reliability Incident Analysis Agent accepts infrastructure or production-inc
 
 It can analyze scenarios involving:
 
-* latency spikes
-* retry storms
-* deployment regressions
-* API failures
-* 5xx error surges
-* connection pool exhaustion
-* dependency slowdowns
-* cascading failures
-* regional outages
-* distributed systems instability
+- latency spikes
+- retry storms
+- deployment regressions
+- API failures
+- 5xx error surges
+- connection pool exhaustion
+- dependency slowdowns
+- cascading failures
+- regional outages
+- distributed systems instability
 
 The system maintains conversational memory between messages and updates a live operational dashboard alongside the AI reasoning.
 
@@ -45,12 +45,12 @@ The agent analyzes incidents using structured reliability reasoning instead of g
 
 It tries to:
 
-* separate observations from assumptions
-* avoid hallucinating infrastructure details
-* reason probabilistically
-* identify likely failure patterns
-* suggest realistic mitigations
-* ask follow-up questions when important information is missing
+- separate observations from assumptions
+- avoid hallucinating infrastructure details
+- reason probabilistically
+- identify likely failure patterns
+- suggest realistic mitigations
+- ask follow-up questions when important information is missing
 
 ---
 
@@ -68,13 +68,13 @@ The UI updates automatically based on the AI reasoning.
 
 The dashboard currently tracks:
 
-* incident severity
-* blast radius
-* likely failure pattern
-* operational status
-* evolving incident timeline
-* mitigation recommendations
-* live incident snapshots
+- incident severity
+- blast radius
+- likely failure pattern
+- operational status
+- evolving incident timeline
+- mitigation recommendations
+- live incident snapshots
 
 This was one of the most interesting parts of the project to build.
 
@@ -88,11 +88,11 @@ I wanted the application to feel closer to an operational console than a standar
 
 The interface was designed around:
 
-* readability during stressful incidents
-* evolving operational context
-* structured debugging workflows
-* live investigation feeling
-* clear information hierarchy
+- readability during stressful incidents
+- evolving operational context
+- structured debugging workflows
+- live investigation feeling
+- clear information hierarchy
 
 One thing I underestimated initially was how difficult it is to make AI responses and UI state stay operationally coherent across a long-running investigation.
 
@@ -102,24 +102,24 @@ One thing I underestimated initially was how difficult it is to make AI response
 
 ### Frontend
 
-* React
-* TypeScript
-* TailwindCSS
-* Cloudflare Kumo UI components
+- React
+- TypeScript
+- TailwindCSS
+- Cloudflare Kumo UI components
 
 ### AI + Backend
 
-* Cloudflare Workers AI
-* Cloudflare Agents SDK
-* Workers AI streaming responses
-* Persistent chat memory
-* MCP-ready architecture
+- Cloudflare Workers AI
+- Cloudflare Agents SDK
+- Workers AI streaming responses
+- Persistent chat memory
+- MCP-ready architecture
 
 ### AI Model
 
 Currently using:
 
-* `@cf/moonshotai/kimi-k2.6`
+- `@cf/moonshotai/kimi-k2.6`
 
 ---
 
@@ -141,19 +141,19 @@ This project was also an experiment in making AI systems feel operationally awar
 
 The agent can reason through situations like:
 
-* "API latency jumped from 200ms to 10s after deployment"
-* "Retries increased by 600% and 503s are spreading"
-* "Only EU users are affected"
-* "Database CPU is normal but connection pools are exhausted"
-* "Payment service latency increased after a third-party API slowdown"
+- "API latency jumped from 200ms to 10s after deployment"
+- "Retries increased by 600% and 503s are spreading"
+- "Only EU users are affected"
+- "Database CPU is normal but connection pools are exhausted"
+- "Payment service latency increased after a third-party API slowdown"
 
 The system responds with:
 
-* incident assessment
-* likely failure patterns
-* investigation priorities
-* mitigation recommendations
-* operational risk analysis
+- incident assessment
+- likely failure patterns
+- investigation priorities
+- mitigation recommendations
+- operational risk analysis
 
 ---
 
@@ -213,8 +213,8 @@ One surprisingly difficult challenge was making the operational dashboard stay a
 
 For example:
 
-* the AI might identify a retry storm
-* the UI might still show a generic dependency issue
+- the AI might identify a retry storm
+- the UI might still show a generic dependency issue
 
 I ended up redesigning parts of the state extraction logic so that higher-priority incident patterns take precedence over weaker signals.
 
@@ -242,14 +242,14 @@ A lot of the UI work ended up being about simplifying the experience instead of 
 
 Some things I would genuinely love to explore further:
 
-* parsing real observability logs and traces
-* integrating OpenTelemetry data
-* visual retry storm simulation
-* generating incident postmortems automatically
-* infrastructure topology visualization
-* real-time metrics streaming
-* multi-agent incident collaboration
-* synthetic outage simulation
+- parsing real observability logs and traces
+- integrating OpenTelemetry data
+- visual retry storm simulation
+- generating incident postmortems automatically
+- infrastructure topology visualization
+- real-time metrics streaming
+- multi-agent incident collaboration
+- synthetic outage simulation
 
 I would also like to experiment with how AI systems can communicate operational uncertainty more naturally during high-pressure debugging situations.
 

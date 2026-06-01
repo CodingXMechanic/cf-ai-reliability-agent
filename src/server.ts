@@ -4,12 +4,12 @@ import { getSchedulePrompt, scheduleSchema } from "agents/schedule";
 import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
 
 import {
-    convertToModelMessages,
-    pruneMessages,
-    stepCountIs,
-    streamText,
-    tool,
-    type ModelMessage
+  convertToModelMessages,
+  pruneMessages,
+  stepCountIs,
+  streamText,
+  tool,
+  type ModelMessage
 } from "ai";
 
 import { z } from "zod";
@@ -19,101 +19,95 @@ import { z } from "zod";
  * so Workers AI handles uploads correctly.
  */
 function inlineDataUrls(messages: ModelMessage[]): ModelMessage[] {
-    return messages.map((msg) => {
-        if (msg.role !== "user" || typeof msg.content === "string") {
-            return msg;
+  return messages.map((msg) => {
+    if (msg.role !== "user" || typeof msg.content === "string") {
+      return msg;
+    }
+
+    return {
+      ...msg,
+      content: msg.content.map((part) => {
+        if (part.type !== "file" || typeof part.data !== "string") {
+          return part;
         }
 
+        const match = part.data.match(/^data:([^;]+);base64,(.+)$/);
+
+        if (!match) {
+          return part;
+        }
+
+        const bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
+
         return {
-            ...msg,
-            content: msg.content.map((part) => {
-                if (part.type !== "file" || typeof part.data !== "string") {
-                    return part;
-                }
-
-                const match = part.data.match(/^data:([^;]+);base64,(.+)$/);
-
-                if (!match) {
-                    return part;
-                }
-
-                const bytes = Uint8Array.from(
-                    atob(match[2]),
-                    (c) => c.charCodeAt(0)
-                );
-
-                return {
-                    ...part,
-                    data: bytes,
-                    mediaType: match[1]
-                };
-            })
+          ...part,
+          data: bytes,
+          mediaType: match[1]
         };
-    });
+      })
+    };
+  });
 }
 
 export class ChatAgent extends AIChatAgent<Env> {
+  /**
+   * Number of persisted messages kept in memory.
+   * This gives the agent conversational continuity.
+   */
+  maxPersistedMessages = 100;
+
+  onStart() {
     /**
-     * Number of persisted messages kept in memory.
-     * This gives the agent conversational continuity.
+     * OAuth popup handling for MCP servers.
+     * Useful for future extensibility.
      */
-    maxPersistedMessages = 100;
+    this.mcp.configureOAuthCallback({
+      customHandler: (result) => {
+        if (result.authSuccess) {
+          return new Response("<script>window.close();</script>", {
+            headers: {
+              "content-type": "text/html"
+            },
+            status: 200
+          });
+        }
 
-    onStart() {
-        /**
-         * OAuth popup handling for MCP servers.
-         * Useful for future extensibility.
-         */
-        this.mcp.configureOAuthCallback({
-            customHandler: (result) => {
-                if (result.authSuccess) {
-                    return new Response("<script>window.close();</script>", {
-                        headers: {
-                            "content-type": "text/html"
-                        },
-                        status: 200
-                    });
-                }
+        return new Response(
+          `Authentication Failed: ${result.authError || "Unknown error"}`,
+          {
+            headers: {
+              "content-type": "text/plain"
+            },
+            status: 400
+          }
+        );
+      }
+    });
+  }
 
-                return new Response(
-                    `Authentication Failed: ${result.authError || "Unknown error"}`,
-                    {
-                        headers: {
-                            "content-type": "text/plain"
-                        },
-                        status: 400
-                    }
-                );
-            }
-        });
-    }
+  @callable()
+  async addServer(name: string, url: string) {
+    return await this.addMcpServer(name, url);
+  }
 
-    @callable()
-    async addServer(name: string, url: string) {
-        return await this.addMcpServer(name, url);
-    }
+  @callable()
+  async removeServer(serverId: string) {
+    await this.removeMcpServer(serverId);
+  }
 
-    @callable()
-    async removeServer(serverId: string) {
-        await this.removeMcpServer(serverId);
-    }
+  async onChatMessage(_onFinish: unknown, options?: OnChatMessageOptions) {
+    const workersai = createWorkersAI({
+      binding: this.env.AI
+    });
 
-    async onChatMessage(
-        _onFinish: unknown,
-        options?: OnChatMessageOptions
-    ) {
-        const workersai = createWorkersAI({
-            binding: this.env.AI
-        });
+    const mcpTools = this.mcp.getAITools();
 
-        const mcpTools = this.mcp.getAITools();
+    const result = streamText({
+      model: workersai("@cf/moonshotai/kimi-k2.6", {
+        sessionAffinity: this.sessionAffinity
+      }),
 
-        const result = streamText({
-            model: workersai("@cf/moonshotai/kimi-k2.6", {
-                sessionAffinity: this.sessionAffinity
-            }),
-
-            system: `
+      system: `
 You are an AI Reliability Incident Analysis Agent.
 
 You assist developers and infrastructure engineers with diagnosing distributed systems problems and production reliability incidents.
@@ -350,132 +344,120 @@ ${getSchedulePrompt({ date: new Date() })}
 If users ask to schedule debugging reminders, incident reviews, follow-up investigations, or monitoring tasks, use the schedule tool.
 `,
 
-            /**
-             * Preserve memory while pruning older tool calls.
-             * This helps maintain context without excessive token usage.
-             */
-            messages: pruneMessages({
-                messages: inlineDataUrls(
-                    await convertToModelMessages(this.messages)
-                ),
-                toolCalls: "before-last-2-messages"
-            }),
+      /**
+       * Preserve memory while pruning older tool calls.
+       * This helps maintain context without excessive token usage.
+       */
+      messages: pruneMessages({
+        messages: inlineDataUrls(await convertToModelMessages(this.messages)),
+        toolCalls: "before-last-2-messages"
+      }),
 
-            tools: {
-                ...mcpTools,
+      tools: {
+        ...mcpTools,
 
-                estimateIncidentSeverity: tool({
-                    description:
-                        "Estimate the severity level of a production reliability incident.",
+        estimateIncidentSeverity: tool({
+          description:
+            "Estimate the severity level of a production reliability incident.",
 
-                    inputSchema: z.object({
-                        affectedUsers: z
-                            .number()
-                            .describe("Estimated number of affected users"),
+          inputSchema: z.object({
+            affectedUsers: z
+              .number()
+              .describe("Estimated number of affected users"),
 
-                        errorRate: z
-                            .number()
-                            .describe("Approximate error percentage"),
+            errorRate: z.number().describe("Approximate error percentage"),
 
-                        serviceDown: z
-                            .boolean()
-                            .describe("Whether the service is fully unavailable")
-                    }),
+            serviceDown: z
+              .boolean()
+              .describe("Whether the service is fully unavailable")
+          }),
 
-                    execute: async ({
-                        affectedUsers,
-                        errorRate,
-                        serviceDown
-                    }) => {
-                        let severity = "SEV-4";
+          execute: async ({ affectedUsers, errorRate, serviceDown }) => {
+            let severity = "SEV-4";
 
-                        if (serviceDown || errorRate > 50) {
-                            severity = "SEV-1";
-                        } else if (
-                            errorRate > 20 ||
-                            affectedUsers > 10000
-                        ) {
-                            severity = "SEV-2";
-                        } else if (errorRate > 5) {
-                            severity = "SEV-3";
-                        }
+            if (serviceDown || errorRate > 50) {
+              severity = "SEV-1";
+            } else if (errorRate > 20 || affectedUsers > 10000) {
+              severity = "SEV-2";
+            } else if (errorRate > 5) {
+              severity = "SEV-3";
+            }
 
-                        return {
-                            severity,
+            return {
+              severity,
 
-                            interpretation:
-                                severity === "SEV-1"
-                                    ? "Critical production outage"
-                                    : severity === "SEV-2"
-                                        ? "Major reliability degradation"
-                                        : severity === "SEV-3"
-                                            ? "Moderate operational issue"
-                                            : "Minor reliability concern"
-                        };
-                    }
-                }),
+              interpretation:
+                severity === "SEV-1"
+                  ? "Critical production outage"
+                  : severity === "SEV-2"
+                    ? "Major reliability degradation"
+                    : severity === "SEV-3"
+                      ? "Moderate operational issue"
+                      : "Minor reliability concern"
+            };
+          }
+        }),
 
-                analyzeRetryStormRisk: tool({
-                    description:
-                        "Analyze whether a system may be experiencing retry storm amplification.",
+        analyzeRetryStormRisk: tool({
+          description:
+            "Analyze whether a system may be experiencing retry storm amplification.",
 
-                    inputSchema: z.object({
-                        retryIncreasePercent: z
-                            .number()
-                            .describe("Percentage increase in retries"),
+          inputSchema: z.object({
+            retryIncreasePercent: z
+              .number()
+              .describe("Percentage increase in retries"),
 
-                        latencyIncreasePercent: z
-                            .number()
-                            .describe("Percentage increase in latency"),
+            latencyIncreasePercent: z
+              .number()
+              .describe("Percentage increase in latency"),
 
-                        downstreamFailures: z
-                            .boolean()
-                            .describe("Whether downstream services are failing")
-                    }),
+            downstreamFailures: z
+              .boolean()
+              .describe("Whether downstream services are failing")
+          }),
 
-                    execute: async ({
-                        retryIncreasePercent,
-                        latencyIncreasePercent,
-                        downstreamFailures
-                    }) => {
-                        const retryStormLikely =
-                            retryIncreasePercent > 200 &&
-                            latencyIncreasePercent > 100 &&
-                            downstreamFailures;
+          execute: async ({
+            retryIncreasePercent,
+            latencyIncreasePercent,
+            downstreamFailures
+          }) => {
+            const retryStormLikely =
+              retryIncreasePercent > 200 &&
+              latencyIncreasePercent > 100 &&
+              downstreamFailures;
 
-                        return {
-                            retryStormLikely,
+            return {
+              retryStormLikely,
 
-                            analysis: retryStormLikely
-                                ? "Traffic patterns resemble retry amplification or cascading retries."
-                                : "Retry storm indicators are currently weak.",
+              analysis: retryStormLikely
+                ? "Traffic patterns resemble retry amplification or cascading retries."
+                : "Retry storm indicators are currently weak.",
 
-                            recommendation: retryStormLikely
-                                ? "Inspect retry policies, backoff configuration, downstream saturation, and circuit breaker behavior."
-                                : "Continue monitoring retry behavior and dependency health."
-                        };
-                    }
-                }),
+              recommendation: retryStormLikely
+                ? "Inspect retry policies, backoff configuration, downstream saturation, and circuit breaker behavior."
+                : "Continue monitoring retry behavior and dependency health."
+            };
+          }
+        }),
 
-                generateIncidentReport: tool({
-                    description:
-                        "Generate a structured reliability incident summary.",
+        generateIncidentReport: tool({
+          description: "Generate a structured reliability incident summary.",
 
-                    inputSchema: z.object({
-                        incidentTitle: z.string(),
-                        symptoms: z.string(),
-                        suspectedCause: z.string(),
-                        mitigation: z.string()
-                    }),
+          inputSchema: z.object({
+            incidentTitle: z.string(),
+            symptoms: z.string(),
+            suspectedCause: z.string(),
+            mitigation: z.string()
+          }),
 
-                    execute: async ({
-                        incidentTitle,
-                        symptoms,
-                        suspectedCause,
-                        mitigation
-                    }) => {
-                        return {
-                            report: `
+          execute: async ({
+            incidentTitle,
+            symptoms,
+            suspectedCause,
+            mitigation
+          }) => {
+            return {
+              report: `
 INCIDENT REPORT
 
 Title:
@@ -493,131 +475,115 @@ ${mitigation}
 Generated By:
 Cloudflare Reliability Incident Analysis Agent
 `
-                        };
-                    }
-                }),
+            };
+          }
+        }),
 
-                scheduleTask: tool({
-                    description:
-                        "Schedule a debugging reminder, incident review, or operational follow-up task.",
+        scheduleTask: tool({
+          description:
+            "Schedule a debugging reminder, incident review, or operational follow-up task.",
 
-                    inputSchema: scheduleSchema,
+          inputSchema: scheduleSchema,
 
-                    execute: async ({ when, description }) => {
-                        if (when.type === "no-schedule") {
-                            return "Unable to determine a valid schedule.";
-                        }
+          execute: async ({ when, description }) => {
+            if (when.type === "no-schedule") {
+              return "Unable to determine a valid schedule.";
+            }
 
-                        const input =
-                            when.type === "scheduled"
-                                ? when.date
-                                : when.type === "delayed"
-                                    ? when.delayInSeconds
-                                    : when.type === "cron"
-                                        ? when.cron
-                                        : null;
+            const input =
+              when.type === "scheduled"
+                ? when.date
+                : when.type === "delayed"
+                  ? when.delayInSeconds
+                  : when.type === "cron"
+                    ? when.cron
+                    : null;
 
-                        if (!input) {
-                            return "Invalid scheduling input.";
-                        }
+            if (!input) {
+              return "Invalid scheduling input.";
+            }
 
-                        try {
-                            this.schedule(
-                                input,
-                                "executeTask",
-                                description,
-                                {
-                                    idempotent: true
-                                }
-                            );
+            try {
+              this.schedule(input, "executeTask", description, {
+                idempotent: true
+              });
 
-                            return `Scheduled task: "${description}"`;
-                        } catch (error) {
-                            return `Scheduling failed: ${error}`;
-                        }
-                    }
-                }),
+              return `Scheduled task: "${description}"`;
+            } catch (error) {
+              return `Scheduling failed: ${error}`;
+            }
+          }
+        }),
 
-                getScheduledTasks: tool({
-                    description:
-                        "Retrieve all scheduled operational tasks.",
+        getScheduledTasks: tool({
+          description: "Retrieve all scheduled operational tasks.",
 
-                    inputSchema: z.object({}),
+          inputSchema: z.object({}),
 
-                    execute: async () => {
-                        const tasks = this.getSchedules();
+          execute: async () => {
+            const tasks = this.getSchedules();
 
-                        return tasks.length > 0
-                            ? tasks
-                            : "No scheduled tasks found.";
-                    }
-                }),
+            return tasks.length > 0 ? tasks : "No scheduled tasks found.";
+          }
+        }),
 
-                cancelScheduledTask: tool({
-                    description:
-                        "Cancel a scheduled operational task by ID.",
+        cancelScheduledTask: tool({
+          description: "Cancel a scheduled operational task by ID.",
 
-                    inputSchema: z.object({
-                        taskId: z
-                            .string()
-                            .describe("Task ID to cancel")
-                    }),
+          inputSchema: z.object({
+            taskId: z.string().describe("Task ID to cancel")
+          }),
 
-                    execute: async ({ taskId }) => {
-                        try {
-                            this.cancelSchedule(taskId);
+          execute: async ({ taskId }) => {
+            try {
+              this.cancelSchedule(taskId);
 
-                            return `Cancelled task ${taskId}`;
-                        } catch (error) {
-                            return `Cancellation failed: ${error}`;
-                        }
-                    }
-                })
-            },
+              return `Cancelled task ${taskId}`;
+            } catch (error) {
+              return `Cancellation failed: ${error}`;
+            }
+          }
+        })
+      },
 
-            /**
-             * Allows multi-step reasoning/tool usage.
-             */
-            stopWhen: stepCountIs(5),
+      /**
+       * Allows multi-step reasoning/tool usage.
+       */
+      stopWhen: stepCountIs(5),
 
-            abortSignal: options?.abortSignal
-        });
+      abortSignal: options?.abortSignal
+    });
 
-        return result.toUIMessageStreamResponse();
-    }
+    return result.toUIMessageStreamResponse();
+  }
+
+  /**
+   * Executes scheduled tasks.
+   */
+  async executeTask(description: string, _task: Schedule<string>) {
+    console.log(`Executing scheduled task: ${description}`);
 
     /**
-     * Executes scheduled tasks.
+     * Broadcast task execution event
+     * to connected frontend clients.
      */
-    async executeTask(
-        description: string,
-        _task: Schedule<string>
-    ) {
-        console.log(
-            `Executing scheduled task: ${description}`
-        );
-
-        /**
-         * Broadcast task execution event
-         * to connected frontend clients.
-         */
-        this.broadcast(
-            JSON.stringify({
-                type: "scheduled-task",
-                description,
-                timestamp: new Date().toISOString()
-            })
-        );
-    }
+    this.broadcast(
+      JSON.stringify({
+        type: "scheduled-task",
+        description,
+        timestamp: new Date().toISOString()
+      })
+    );
+  }
 }
 
 export default {
-    async fetch(request: Request, env: Env) {
-        return (
-            (await routeAgentRequest(request, env)) ||
-            new Response("Not found", {
-                status: 404
-            })
-        );
-    }
+  async fetch(request: Request, env: Env) {
+    return (
+      (await routeAgentRequest(request, env)) ||
+      new Response("Not found", {
+        status: 404
+      })
+    );
+  }
 } satisfies ExportedHandler<Env>;

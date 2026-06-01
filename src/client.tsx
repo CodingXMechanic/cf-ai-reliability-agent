@@ -5,7 +5,7 @@ import App from "./app";
 const rootEl = document.getElementById("root");
 
 if (!rootEl) {
-    throw new Error("Root element not found");
+  throw new Error("Root element not found");
 }
 
 const savedTheme = localStorage.getItem("theme");

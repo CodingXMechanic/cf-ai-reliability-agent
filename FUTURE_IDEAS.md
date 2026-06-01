@@ -14,11 +14,11 @@ Right now, the incidents are manually described by the user.
 
 One thing I would genuinely love to experiment with is connecting the system to:
 
-* logs
-* traces
-* metrics
-* dashboards
-* OpenTelemetry pipelines
+- logs
+- traces
+- metrics
+- dashboards
+- OpenTelemetry pipelines
 
 instead of relying entirely on conversational input.
 
@@ -36,10 +36,10 @@ Actually watching how quickly retries, latency, and queueing interact made the b
 
 It would be interesting to build:
 
-* a visual retry amplification simulator
-* traffic propagation visualizations
-* cascading failure timelines
-* queue saturation models
+- a visual retry amplification simulator
+- traffic propagation visualizations
+- cascading failure timelines
+- queue saturation models
 
 inside the UI itself.
 
@@ -71,15 +71,15 @@ One thing I became increasingly interested in during development was how AI syst
 
 Most assistants either:
 
-* sound too confident
-* or become too vague
+- sound too confident
+- or become too vague
 
 I would love to experiment more with:
 
-* confidence indicators
-* uncertainty-aware recommendations
-* distinguishing symptoms from root causes
-* surfacing competing hypotheses
+- confidence indicators
+- uncertainty-aware recommendations
+- distinguishing symptoms from root causes
+- surfacing competing hypotheses
 
 especially during high-pressure incident scenarios.
 
@@ -101,10 +101,10 @@ Third-Party Dependency
 
 and dynamically highlighting:
 
-* overloaded paths
-* retry amplification
-* failing dependencies
-* regional degradation
+- overloaded paths
+- retry amplification
+- failing dependencies
+- regional degradation
 
 This could make incident propagation easier to understand visually.
 
@@ -116,11 +116,11 @@ I would also like to explore automatic postmortem generation.
 
 For example:
 
-* incident summaries
-* timeline reconstruction
-* mitigation tracking
-* contributing factors
-* lessons learned
+- incident summaries
+- timeline reconstruction
+- mitigation tracking
+- contributing factors
+- lessons learned
 
 generated from the conversation itself.
 
@@ -134,11 +134,11 @@ This is one of the more experimental ideas.
 
 Instead of a single assistant, different agents could focus on:
 
-* networking
-* databases
-* infrastructure
-* deployments
-* observability
+- networking
+- databases
+- infrastructure
+- deployments
+- observability
 
 and compare hypotheses with each other.
 
@@ -154,10 +154,10 @@ That approach ended up working surprisingly well for a student project.
 
 But I would eventually like to compare it against:
 
-* structured incident classifiers
-* telemetry-driven state updates
-* event pipelines
-* actual observability metrics
+- structured incident classifiers
+- telemetry-driven state updates
+- event pipelines
+- actual observability metrics
 
 mostly out of curiosity about where heuristic systems stop scaling.
 
@@ -169,10 +169,10 @@ One idea I kept coming back to was using the system as a learning environment.
 
 For example:
 
-* simulated outages
-* guided debugging exercises
-* reliability engineering scenarios
-* distributed systems learning labs
+- simulated outages
+- guided debugging exercises
+- reliability engineering scenarios
+- distributed systems learning labs
 
 where the AI acts more like an operational mentor than a chatbot.
 
@@ -186,10 +186,10 @@ I underestimated how quickly operational dashboards become overwhelming.
 
 If I continue working on this project, I would love to spend more time exploring:
 
-* calmer incident interfaces
-* information prioritization
-* operational readability
-* reducing cognitive overload during investigations
+- calmer incident interfaces
+- information prioritization
+- operational readability
+- reducing cognitive overload during investigations
 
 because reliability tooling is often used during stressful situations.
 
