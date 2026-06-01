@@ -57,14 +57,6 @@ type TextPart = Extract<MessagePart, { type: "text" }>;
 type FilePart = Extract<MessagePart, { type: "file" }>;
 type ReasoningPart = Extract<MessagePart, { type: "reasoning" }>;
 
-const INCIDENT_PROMPTS = [
-    "Our API latency jumped from 200ms to 10s after deployment.",
-    "Database CPU is normal but connection pools are exhausted.",
-    "Payment service latency increased after a third-party API slowdown.",
-    "Only EU users are seeing elevated latency.",
-    "The issue now spread to another service."
-] as const;
-
 /* -------------------------------------------------------------------------- */
 /*                                   Helpers                                  */
 /* -------------------------------------------------------------------------- */
@@ -154,14 +146,14 @@ function MetricCard({
     icon?: ReactNode;
 }) {
     return (
-        <Surface className="incident-card p-4">
+        <Surface className="incident-card p-3">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <Text size="xs" variant="secondary" bold>
                         {label}
                     </Text>
 
-                    <div className="mt-2 text-2xl font-semibold tracking-tight text-white">
+                    <div className="mt-1 text-xl font-semibold tracking-tight text-white">
                         {value}
                     </div>
 
@@ -177,33 +169,6 @@ function MetricCard({
                 ) : null}
             </div>
         </Surface>
-    );
-}
-
-/* -------------------------------------------------------------------------- */
-/*                               Prompt Chip                                  */
-/* -------------------------------------------------------------------------- */
-
-function PromptChip({
-    prompt,
-    disabled,
-    onClick
-}: {
-    prompt: string;
-    disabled?: boolean;
-    onClick: () => void;
-}) {
-    return (
-        <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="rounded-full border border-white/10 bg-white/5 text-white hover:bg-white/10"
-            disabled={disabled}
-            onClick={onClick}
-        >
-            {prompt}
-        </Button>
     );
 }
 
@@ -1036,7 +1001,7 @@ function Chat() {
                         <div>
                             <div className="flex items-center gap-2">
                                 <h1 className="text-lg font-semibold tracking-tight text-white">
-                                    Reliability Incident Analysis Console
+                                    Incident Response Workspace
                                 </h1>
 
                                 <Badge variant="secondary">
@@ -1114,31 +1079,9 @@ function Chat() {
 
             {/* Main */}
             <main className="relative z-10 flex-1 overflow-hidden">
-                <div className="mx-auto grid h-full max-w-7xl gap-6 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="mx-auto grid h-full max-w-[1800px] gap-4 px-5 py-4 xl:grid-cols-[minmax(0,1fr)_300px]">
                     {/* Chat Section */}
-                    <section className="flex min-h-0 flex-col gap-4">
-                        <Surface className="incident-card p-5">
-                            <div className="flex flex-wrap gap-2">
-                                {INCIDENT_PROMPTS.map((prompt) => (
-                                    <PromptChip
-                                        key={prompt}
-                                        prompt={prompt}
-                                        disabled={!connected || isStreaming}
-                                        onClick={() =>
-                                            sendMessage({
-                                                role: "user",
-                                                parts: [
-                                                    {
-                                                        type: "text",
-                                                        text: prompt
-                                                    }
-                                                ]
-                                            })
-                                        }
-                                    />
-                                ))}
-                            </div>
-                        </Surface>
+                    <section className="flex min-h-0 flex-col gap-3">
 
                         {messages.length > 0 && (
                             <div className="mb-1 flex items-center gap-2 px-1">
@@ -1151,8 +1094,8 @@ function Chat() {
                         )}
 
                         {/* Messages */}
-                        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-                            <div className="space-y-5 pb-2">
+                        <div className="min-h-0 flex-1 overflow-y-auto pr-1 pb-6">
+                            <div className="space-y-4 pb-8">
 
                                 {messages.map((message, index) => {
                                     const isUser = message.role === "user";
@@ -1270,7 +1213,7 @@ function Chat() {
                     </section>
 
                     {/* Sidebar */}
-                    <aside className="hidden min-h-0 overflow-y-auto pr-1 flex-col gap-4 xl:flex">
+                    <aside className="hidden min-h-0 overflow-y-auto pr-1 flex-col gap-3 xl:flex">
 
                         {messages.length === 0 && (
                             <Surface className="incident-card p-6">
@@ -1351,7 +1294,7 @@ function Chat() {
                                     </div>
 
                                     <div className="mt-1 text-lg font-semibold text-white">
-                                        HIGH
+                                        {incidentState.severity}
                                     </div>
                                 </div>
 
@@ -1361,7 +1304,7 @@ function Chat() {
                                     </div>
 
                                     <div className="mt-1 text-lg font-semibold text-white">
-                                        Multi-Service
+                                        {incidentState.blastRadius}
                                     </div>
                                 </div>
 
@@ -1371,7 +1314,7 @@ function Chat() {
                                     </div>
 
                                     <div className="mt-1 text-sm font-medium leading-relaxed text-white">
-                                        Retry Storm Amplification
+                                        {incidentState.failurePattern}
                                     </div>
                                 </div>
 
@@ -1381,7 +1324,7 @@ function Chat() {
                                     </div>
 
                                     <div className="mt-1 text-sm font-medium text-white">
-                                        Active Investigation
+                                        {incidentState.incidentStatus}
                                     </div>
                                 </div>
 
