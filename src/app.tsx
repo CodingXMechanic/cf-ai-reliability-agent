@@ -89,7 +89,7 @@ function isTextPart(part: MessagePart): part is TextPart {
   return part.type === "text";
 }
 
-function isFilePart(part: MessagePart): part is FilePart {
+function _isFilePart(part: MessagePart): part is FilePart {
   return part.type === "file";
 }
 
@@ -326,11 +326,11 @@ function Chat() {
   const [mcpName, setMcpName] = useState("");
   const [mcpUrl, setMcpUrl] = useState("");
 
-  const [isAddingServer, setIsAddingServer] = useState(false);
+  const [_isAddingServer, _setIsAddingServer] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const textareaRef = useRef<any>(null);
+  const textareaRef = useRef<HTMLElement | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -674,7 +674,7 @@ function Chat() {
     });
   }, [messages]);
 
-  const handleAddServer = useCallback(async () => {
+  const _handleAddServer = useCallback(async () => {
     if (!mcpName.trim() || !mcpUrl.trim()) return; // Reserved for future MCP integrations
 
     setIsAddingServer(true);
@@ -691,7 +691,7 @@ function Chat() {
     }
   }, [agent.stub, mcpName, mcpUrl]);
 
-  const handleRemoveServer = useCallback(
+  const _handleRemoveServer = useCallback(
     // Reserved for future MCP integrations
     async (serverId: string) => {
       try {
